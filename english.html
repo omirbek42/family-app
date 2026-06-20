@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Английский язык</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f7ff; color: #2d3748; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; padding: 16px 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+  .nav-tabs { display: flex; background: white; box-shadow: 0 1px 4px rgba(0,0,0,0.1); overflow-x: auto; }
+  .nav-tab { flex: 1; min-width: 70px; padding: 12px 6px; text-align: center; cursor: pointer; border-bottom: 3px solid transparent; font-size: 0.75rem; transition: all 0.2s; }
+  .nav-tab.active { border-bottom-color: #11998e; color: #11998e; font-weight: 700; }
+  .nav-tab .tab-icon { font-size: 1.3rem; display: block; }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Stats bar */
+  .stats-bar { background: white; border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-around; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: #11998e; }
+  .stat-lbl { font-size: 0.7rem; color: #718096; }
+
+  /* Vocabulary */
+  .word-card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 12px; }
+  .word-main { flex: 1; }
+  .word-en { font-size: 1.1rem; font-weight: 700; color: #2d3748; }
+  .word-trans { font-size: 0.8rem; color: #718096; margin-top: 2px; }
+  .word-ru { font-size: 0.95rem; color: #11998e; font-weight: 600; margin-top: 4px; }
+  .word-actions { display: flex; gap: 8px; }
+  .btn-listen { background: #ebf8f0; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .btn-know { background: #e2e8f0; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: all 0.2s; }
+  .btn-know.known { background: #c6f6d5; }
+  .filter-btns { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #e2e8f0; background: white; cursor: pointer; font-size: 0.8rem; }
+  .filter-btn.active { background: #11998e; color: white; border-color: #11998e; }
+
+  /* Grammar */
+  .grammar-card { background: white; border-radius: 14px; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  .grammar-header { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .grammar-title { font-weight: 700; font-size: 0.95rem; }
+  .grammar-body { padding: 16px; display: none; }
+  .grammar-body.open { display: block; }
+  .grammar-rule { background: #f0fff4; border-left: 4px solid #11998e; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 0.85rem; line-height: 1.6; }
+  .example { background: #f7fafc; border-radius: 8px; padding: 10px 12px; margin: 6px 0; font-size: 0.85rem; }
+  .example .en { font-weight: 600; color: #2d3748; }
+  .example .ru { color: #718096; margin-top: 2px; }
+  .grammar-subhead { font-weight: 700; font-size: 0.85rem; color: #4a5568; margin: 12px 0 6px; }
+
+  /* Quiz */
+  .quiz-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  .quiz-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+  .progress-dot { flex: 1; height: 6px; border-radius: 3px; background: #e2e8f0; }
+  .progress-dot.done { background: #11998e; }
+  .progress-dot.current { background: #38ef7d; }
+  .quiz-q { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; text-align: center; }
+  .quiz-hint { font-size: 0.85rem; color: #718096; text-align: center; margin-bottom: 20px; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-option { padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; background: white; cursor: pointer; font-size: 0.9rem; text-align: center; transition: all 0.2s; }
+  .quiz-option:hover { border-color: #11998e; background: #f0fff4; }
+  .quiz-option.correct { border-color: #38a169; background: #c6f6d5; }
+  .quiz-option.wrong { border-color: #e53e3e; background: #fed7d7; }
+  .quiz-result { text-align: center; padding: 20px; }
+  .quiz-score { font-size: 3rem; font-weight: 800; color: #11998e; }
+  .quiz-msg { font-size: 1rem; color: #4a5568; margin: 10px 0; }
+  .btn-restart { background: #11998e; color: white; border: none; padding: 12px 28px; border-radius: 10px; cursor: pointer; font-size: 0.95rem; margin-top: 10px; }
+
+  /* Dialogues */
+  .dialogue-card { background: white; border-radius: 14px; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  .dialogue-header { padding: 14px 16px; background: #f0fff4; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .dialogue-title { font-weight: 700; font-size: 0.95rem; color: #276749; }
+  .dialogue-body { padding: 16px; display: none; }
+  .dialogue-body.open { display: block; }
+  .line { display: flex; gap: 10px; margin-bottom: 12px; }
+  .line-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .line-a .line-avatar { background: #bee3f8; }
+  .line-b .line-avatar { background: #fefcbf; }
+  .line-text { flex: 1; }
+  .line-en { font-weight: 600; font-size: 0.88rem; }
+  .line-ru { font-size: 0.8rem; color: #718096; margin-top: 2px; }
+  .btn-play { background: #11998e; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Английский язык</h1>
+  <p>Словарь • Грамматика • Викторина • Диалоги</p>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="showPage('vocab')"><span class="tab-icon">📖</span>Словарь</div>
+  <div class="nav-tab" onclick="showPage('grammar')"><span class="tab-icon">📝</span>Грамматика</div>
+  <div class="nav-tab" onclick="showPage('quiz')"><span class="tab-icon">🎯</span>Викторина</div>
+  <div class="nav-tab" onclick="showPage('dialogues')"><span class="tab-icon">💬</span>Диалоги</div>
+</div>
+
+<div class="content">
+
+  <!-- VOCABULARY -->
+  <div id="page-vocab" class="page active">
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num" id="total-words">20</div><div class="stat-lbl">Всего слов</div></div>
+      <div class="stat"><div class="stat-num" id="known-words">0</div><div class="stat-lbl">Знаю</div></div>
+      <div class="stat"><div class="stat-num" id="pct-words">0%</div><div class="stat-lbl">Прогресс</div></div>
+    </div>
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="filterWords('all',this)">Все</button>
+      <button class="filter-btn" onclick="filterWords('new',this)">Новые</button>
+      <button class="filter-btn" onclick="filterWords('known',this)">Знаю</button>
+    </div>
+    <div id="word-list"></div>
+  </div>
+
+  <!-- GRAMMAR -->
+  <div id="page-grammar" class="page">
+    <div class="grammar-card">
+      <div class="grammar-header" onclick="toggleGrammar(this)">
+        <div>
+          <div class="grammar-title">Present Simple — Простое настоящее</div>
+          <div style="font-size:0.75rem;opacity:0.85;">Регулярные действия и факты</div>
+        </div>
+        <span>▼</span>
+      </div>
+      <div class="grammar-body">
+        <div class="grammar-rule">
+          <strong>Структура:</strong> Subject + V1 (+ s/es для he/she/it)<br>
+          Отрицание: do/does + not + V1<br>
+          Вопрос: Do/Does + subject + V1?
+        </div>
+        <div class="grammar-subhead">Примеры:</div>
+        <div class="example"><div class="en">I work every day.</div><div class="ru">Я работаю каждый день.</div></div>
+        <div class="example"><div class="en">She studies English.</div><div class="ru">Она изучает английский.</div></div>
+        <div class="example"><div class="en">They don't watch TV.</div><div class="ru">Они не смотрят телевизор.</div></div>
+        <div class="example"><div class="en">Does he speak Russian?</div><div class="ru">Он говорит по-русски?</div></div>
+      </div>
+    </div>
+
+    <div class="grammar-card">
+      <div class="grammar-header" onclick="toggleGrammar(this)">
+        <div>
+          <div class="grammar-title">Present Continuous — Настоящее длительное</div>
+          <div style="font-size:0.75rem;opacity:0.85;">Действие, происходящее сейчас</div>
+        </div>
+        <span>▼</span>
+      </div>
+      <div class="grammar-body">
+        <div class="grammar-rule">
+          <strong>Структура:</strong> Subject + am/is/are + V-ing<br>
+          Отрицание: am/is/are + not + V-ing<br>
+          Вопрос: Am/Is/Are + subject + V-ing?
+        </div>
+        <div class="grammar-subhead">Примеры:</div>
+        <div class="example"><div class="en">I am reading now.</div><div class="ru">Я сейчас читаю.</div></div>
+        <div class="example"><div class="en">She is cooking dinner.</div><div class="ru">Она готовит ужин.</div></div>
+        <div class="example"><div class="en">We are not sleeping.</div><div class="ru">Мы не спим.</div></div>
+        <div class="example"><div class="en">Are you studying?</div><div class="ru">Ты учишься?</div></div>
+      </div>
+    </div>
+
+    <div class="grammar-card">
+      <div class="grammar-header" onclick="toggleGrammar(this)">
+        <div>
+          <div class="grammar-title">Past Simple — Простое прошедшее</div>
+          <div style="font-size:0.75rem;opacity:0.85;">Завершённые действия в прошлом</div>
+        </div>
+        <span>▼</span>
+      </div>
+      <div class="grammar-body">
+        <div class="grammar-rule">
+          <strong>Структура:</strong> Subject + V2 (правильные: +ed)<br>
+          Отрицание: did + not + V1<br>
+          Вопрос: Did + subject + V1?
+        </div>
+        <div class="grammar-subhead">Примеры:</div>
+        <div class="example"><div class="en">I visited the doctor yesterday.</div><div class="ru">Я вчера посетил врача.</div></div>
+        <div class="example"><div class="en">She went to university.</div><div class="ru">Она поехала в университет.</div></div>
+        <div class="example"><div class="en">They didn't come.</div><div class="ru">Они не пришли.</div></div>
+        <div class="example"><div class="en">Did you see him?</div><div class="ru">Ты его видел?</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="page-quiz" class="page">
+    <div class="quiz-card" id="quiz-container"></div>
+  </div>
+
+  <!-- DIALOGUES -->
+  <div id="page-dialogues" class="page">
+    <div class="dialogue-card">
+      <div class="dialogue-header" onclick="toggleDialogue(this)">
+        <div class="dialogue-title">☕ В кафе — At the Café</div>
+        <span>▼</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="line line-a">
+          <div class="line-avatar">👩</div>
+          <div class="line-text">
+            <div class="line-en">Good afternoon! What would you like to order?</div>
+            <div class="line-ru">Добрый день! Что вы хотите заказать?</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">🧑</div>
+          <div class="line-text">
+            <div class="line-en">Hello! I'd like a coffee and a sandwich, please.</div>
+            <div class="line-ru">Здравствуйте! Мне, пожалуйста, кофе и сэндвич.</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👩</div>
+          <div class="line-text">
+            <div class="line-en">Sure! Would you like milk in your coffee?</div>
+            <div class="line-ru">Конечно! Хотите молоко в кофе?</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">🧑</div>
+          <div class="line-text">
+            <div class="line-en">Yes, please. How much is it?</div>
+            <div class="line-ru">Да, пожалуйста. Сколько это стоит?</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👩</div>
+          <div class="line-text">
+            <div class="line-en">It's 350 rubles. Here you go!</div>
+            <div class="line-ru">Это 350 рублей. Пожалуйста!</div>
+          </div>
+        </div>
+        <button class="btn-play" onclick="speakDialogue(this,'en')">🔊 Озвучить</button>
+      </div>
+    </div>
+
+    <div class="dialogue-card">
+      <div class="dialogue-header" onclick="toggleDialogue(this)">
+        <div class="dialogue-title">👋 Встреча с другом — Meeting a Friend</div>
+        <span>▼</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="line line-a">
+          <div class="line-avatar">👦</div>
+          <div class="line-text">
+            <div class="line-en">Hey! Long time no see! How are you?</div>
+            <div class="line-ru">Привет! Давно не виделись! Как дела?</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">👧</div>
+          <div class="line-text">
+            <div class="line-en">Hi! I'm doing great, thanks! And you?</div>
+            <div class="line-ru">Привет! У меня всё отлично, спасибо! А у тебя?</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👦</div>
+          <div class="line-text">
+            <div class="line-en">Pretty good! I just started a new course at university.</div>
+            <div class="line-ru">Неплохо! Я только начал новый курс в университете.</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">👧</div>
+          <div class="line-text">
+            <div class="line-en">That's cool! What subject is it?</div>
+            <div class="line-ru">Круто! По какому предмету?</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👦</div>
+          <div class="line-text">
+            <div class="line-en">Programming! It's challenging but very interesting.</div>
+            <div class="line-ru">Программирование! Сложно, но очень интересно.</div>
+          </div>
+        </div>
+        <button class="btn-play" onclick="speakDialogue(this,'en')">🔊 Озвучить</button>
+      </div>
+    </div>
+
+    <div class="dialogue-card">
+      <div class="dialogue-header" onclick="toggleDialogue(this)">
+        <div class="dialogue-title">🏥 У врача — At the Doctor</div>
+        <span>▼</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="line line-a">
+          <div class="line-avatar">👨‍⚕️</div>
+          <div class="line-text">
+            <div class="line-en">Good morning! Please have a seat. What brings you in today?</div>
+            <div class="line-ru">Доброе утро! Присаживайтесь. Что вас беспокоит?</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">🧑</div>
+          <div class="line-text">
+            <div class="line-en">Good morning, doctor. I have a headache and feel tired.</div>
+            <div class="line-ru">Доброе утро, доктор. У меня болит голова и я устал.</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👨‍⚕️</div>
+          <div class="line-text">
+            <div class="line-en">How long have you had these symptoms?</div>
+            <div class="line-ru">Как давно у вас эти симптомы?</div>
+          </div>
+        </div>
+        <div class="line line-b">
+          <div class="line-avatar">🧑</div>
+          <div class="line-text">
+            <div class="line-en">For about three days now.</div>
+            <div class="line-ru">Уже около трёх дней.</div>
+          </div>
+        </div>
+        <div class="line line-a">
+          <div class="line-avatar">👨‍⚕️</div>
+          <div class="line-text">
+            <div class="line-en">I see. Let me check your blood pressure first.</div>
+            <div class="line-ru">Понятно. Сначала давайте проверим давление.</div>
+          </div>
+        </div>
+        <button class="btn-play" onclick="speakDialogue(this,'en')">🔊 Озвучить</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const words = [
+  { en: 'Appointment', trans: '/əˈpɔɪntmənt/', ru: 'Приём (врача), встреча' },
+  { en: 'Schedule', trans: '/ˈʃedjuːl/', ru: 'Расписание' },
+  { en: 'Health', trans: '/helθ/', ru: 'Здоровье' },
+  { en: 'University', trans: '/ˌjuːnɪˈvɜːsɪti/', ru: 'Университет' },
+  { en: 'Breakfast', trans: '/ˈbrekfəst/', ru: 'Завтрак' },
+  { en: 'Family', trans: '/ˈfæməli/', ru: 'Семья' },
+  { en: 'Doctor', trans: '/ˈdɒktər/', ru: 'Врач' },
+  { en: 'Excellent', trans: '/ˈeksələnt/', ru: 'Отличный' },
+  { en: 'Remember', trans: '/rɪˈmembər/', ru: 'Помнить, вспомнить' },
+  { en: 'Understand', trans: '/ˌʌndəˈstænd/', ru: 'Понимать' },
+  { en: 'Beautiful', trans: '/ˈbjuːtɪfl/', ru: 'Красивый' },
+  { en: 'Interesting', trans: '/ˈɪntrɪstɪŋ/', ru: 'Интересный' },
+  { en: 'Difficult', trans: '/ˈdɪfɪkəlt/', ru: 'Трудный, сложный' },
+  { en: 'Practice', trans: '/ˈpræktɪs/', ru: 'Практика, практиковать' },
+  { en: 'Language', trans: '/ˈlæŋɡwɪdʒ/', ru: 'Язык (иностранный)' },
+  { en: 'Vocabulary', trans: '/vəˈkæbjʊləri/', ru: 'Словарный запас' },
+  { en: 'Grammar', trans: '/ˈɡræmər/', ru: 'Грамматика' },
+  { en: 'Homework', trans: '/ˈhoʊmwɜːrk/', ru: 'Домашнее задание' },
+  { en: 'Question', trans: '/ˈkwɛstʃən/', ru: 'Вопрос' },
+  { en: 'Answer', trans: '/ˈɑːnsər/', ru: 'Ответ' },
+];
+
+let knownWords = JSON.parse(localStorage.getItem('knownWords') || '[]');
+let currentFilter = 'all';
+
+function renderWords() {
+  const list = document.getElementById('word-list');
+  const known = knownWords.length;
+  document.getElementById('known-words').textContent = known;
+  document.getElementById('pct-words').textContent = Math.round(known / words.length * 100) + '%';
+
+  const filtered = words.filter((w, i) => {
+    if (currentFilter === 'known') return knownWords.includes(i);
+    if (currentFilter === 'new') return !knownWords.includes(i);
+    return true;
+  });
+
+  list.innerHTML = filtered.map((w, fi) => {
+    const i = words.indexOf(w);
+    const isKnown = knownWords.includes(i);
+    return `<div class="word-card">
+      <div class="word-main">
+        <div class="word-en">${w.en}</div>
+        <div class="word-trans">${w.trans}</div>
+        <div class="word-ru">${w.ru}</div>
+      </div>
+      <div class="word-actions">
+        <button class="btn-listen" onclick="speak('${w.en}')">🔊</button>
+        <button class="btn-know ${isKnown ? 'known' : ''}" onclick="toggleKnown(${i})">
+          ${isKnown ? '✅' : '☐'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleKnown(i) {
+  if (knownWords.includes(i)) knownWords = knownWords.filter(x => x !== i);
+  else knownWords.push(i);
+  localStorage.setItem('knownWords', JSON.stringify(knownWords));
+  renderWords();
+}
+
+function filterWords(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWords();
+}
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+
+// Quiz
+const quizData = [
+  { q: 'Как переводится "health"?', hint: 'Выберите правильный ответ', opts: ['Здоровье', 'Расписание', 'Врач', 'Семья'], correct: 0 },
+  { q: 'What is "расписание" in English?', hint: 'Choose the correct answer', opts: ['Breakfast', 'Schedule', 'Language', 'Question'], correct: 1 },
+  { q: 'Как переводится "vocabulary"?', hint: 'Выберите правильный ответ', opts: ['Грамматика', 'Вопрос', 'Словарный запас', 'Ответ'], correct: 2 },
+  { q: 'What is "трудный" in English?', hint: 'Choose the correct answer', opts: ['Excellent', 'Beautiful', 'Interesting', 'Difficult'], correct: 3 },
+  { q: 'Как переводится "remember"?', hint: 'Выберите правильный ответ', opts: ['Понимать', 'Помнить', 'Практиковать', 'Отвечать'], correct: 1 },
+];
+
+let quizIndex = 0, quizScore = 0, quizAnswered = false;
+
+function renderQuiz() {
+  const c = document.getElementById('quiz-container');
+  if (quizIndex >= quizData.length) {
+    c.innerHTML = `<div class="quiz-result">
+      <div class="quiz-score">${quizScore}/${quizData.length}</div>
+      <div class="quiz-msg">${quizScore === quizData.length ? '🎉 Отлично! Все правильно!' : quizScore >= 3 ? '👍 Хороший результат!' : '📚 Продолжайте учиться!'}</div>
+      <button class="btn-restart" onclick="restartQuiz()">🔄 Начать заново</button>
+    </div>`;
+    return;
+  }
+  const q = quizData[quizIndex];
+  const dots = quizData.map((_, i) => `<div class="progress-dot ${i < quizIndex ? 'done' : i === quizIndex ? 'current' : ''}"></div>`).join('');
+  c.innerHTML = `
+    <div class="quiz-progress">${dots}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-hint">${q.hint}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+    </div>`;
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizData[quizIndex];
+  const btns = document.querySelectorAll('.quiz-option');
+  btns[q.correct].classList.add('correct');
+  if (chosen !== q.correct) btns[chosen].classList.add('wrong');
+  else quizScore++;
+  setTimeout(() => { quizIndex++; quizAnswered = false; renderQuiz(); }, 900);
+}
+
+function restartQuiz() { quizIndex = 0; quizScore = 0; quizAnswered = false; renderQuiz(); }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'quiz') renderQuiz();
+}
+
+function toggleGrammar(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+  header.querySelector('span').textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+function toggleDialogue(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+  header.querySelector('span').textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+function speakDialogue(btn, lang) {
+  const lines = btn.closest('.dialogue-body').querySelectorAll('.line-en');
+  let delay = 0;
+  lines.forEach(line => {
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(line.textContent);
+      u.lang = 'en-US'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    }, delay);
+    delay += 2500;
+  });
+}
+
+renderWords();
+renderQuiz();
+</script>
+</body>
+</html>

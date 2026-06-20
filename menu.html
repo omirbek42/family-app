@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏠 Семейный центр</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); color: white; padding: 30px 20px 24px; text-align: center; }
+  header h1 { font-size: 1.7rem; font-weight: 800; }
+  header p { opacity: 0.7; margin-top: 6px; font-size: 0.9rem; }
+  .date { display: inline-block; margin-top: 12px; background: rgba(255,255,255,0.1); padding: 4px 14px; border-radius: 20px; font-size: 0.82rem; }
+
+  .cards { padding: 24px 16px; display: grid; gap: 16px; max-width: 480px; margin: 0 auto; }
+
+  .app-card { border-radius: 20px; padding: 24px; color: white; text-decoration: none; display: block; box-shadow: 0 4px 20px rgba(0,0,0,0.15); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+  .app-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+  .app-card::after { content: '→'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; opacity: 0.6; }
+
+  .card-health { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .card-english { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .card-students { background: linear-gradient(135deg, #f093fb, #f5576c); }
+
+  .card-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .card-title { font-size: 1.2rem; font-weight: 800; }
+  .card-desc { font-size: 0.82rem; opacity: 0.85; margin-top: 5px; line-height: 1.4; }
+  .card-tag { display: inline-block; background: rgba(255,255,255,0.2); border-radius: 20px; padding: 3px 10px; font-size: 0.72rem; margin-top: 10px; }
+
+  .setup-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+  .setup-title { font-weight: 700; font-size: 0.95rem; color: #4a5568; margin-bottom: 12px; }
+  .setup-step { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .step-num { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+  .step-text { font-size: 0.83rem; color: #4a5568; line-height: 1.4; }
+  .step-text code { background: #edf2f7; padding: 1px 5px; border-radius: 4px; font-size: 0.8rem; }
+
+  footer { text-align: center; padding: 20px; color: #a0aec0; font-size: 0.78rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 Семейный центр</h1>
+  <p>Здоровье • Образование • Английский</p>
+  <div class="date" id="today-date"></div>
+</header>
+
+<div class="cards">
+
+  <a href="index.html" class="app-card card-health">
+    <div class="card-icon">🏥</div>
+    <div class="card-title">Здоровье семьи</div>
+    <div class="card-desc">Показатели, анализы и плановые приёмы врачей для всей семьи</div>
+    <span class="card-tag">4 члена семьи</span>
+  </a>
+
+  <a href="english.html" class="app-card card-english">
+    <div class="card-icon">📚</div>
+    <div class="card-title">Английский язык</div>
+    <div class="card-desc">Словарь, грамматика, викторины и диалоги для изучения английского</div>
+    <span class="card-tag">20 слов • 3 темы</span>
+  </a>
+
+  <a href="students.html" class="app-card card-students">
+    <div class="card-icon">🎓</div>
+    <div class="card-title">Трекер студентов</div>
+    <div class="card-desc">Расписание занятий, оценки и статистика успеваемости</div>
+    <span class="card-tag">Сын 4.3 • Дочка 4.5</span>
+  </a>
+
+  <div class="setup-card">
+    <div class="setup-title">🔔 Настройка Telegram-уведомлений</div>
+    <div class="setup-step">
+      <div class="step-num">1</div>
+      <div class="step-text">Каждый член семьи пишет <code>/start</code> боту, затем узнаёт свой ID через <code>@userinfobot</code></div>
+    </div>
+    <div class="setup-step">
+      <div class="step-num">2</div>
+      <div class="step-text">Добавьте ID в файл <code>bot.js</code> в поле <code>telegramId</code></div>
+    </div>
+    <div class="setup-step">
+      <div class="step-num">3</div>
+      <div class="step-text">Загрузите проект на GitHub и добавьте <code>TELEGRAM_TOKEN</code> в Secrets → Actions</div>
+    </div>
+    <div class="setup-step">
+      <div class="step-num">4</div>
+      <div class="step-text">GitHub Actions запустит бота каждый день в 00:00 UTC автоматически ✅</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Семейный центр • Все данные хранятся только в вашем браузере</footer>
+
+<script>
+  const d = new Date();
+  document.getElementById('today-date').textContent = d.toLocaleDateString('ru-RU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+</script>
+</body>
+</html>

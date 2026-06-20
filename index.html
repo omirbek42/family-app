@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏥 Здоровье семьи</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #2d3748; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 16px 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+  .member-tabs { display: flex; overflow-x: auto; background: white; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .member-tab { flex: 1; min-width: 80px; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 3px solid transparent; font-size: 0.8rem; transition: all 0.2s; white-space: nowrap; }
+  .member-tab.active { border-bottom-color: #667eea; color: #667eea; font-weight: 600; }
+  .member-tab:hover { background: #f7fafc; }
+  .member-emoji { font-size: 1.4rem; display: block; }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .section-title { font-size: 1rem; font-weight: 700; color: #4a5568; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .metric-card { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .metric-label { font-size: 0.75rem; color: #718096; margin-bottom: 4px; }
+  .metric-value { font-size: 1.25rem; font-weight: 700; }
+  .metric-status { font-size: 0.72rem; margin-top: 4px; }
+  .ok { color: #38a169; } .warn { color: #d69e2e; } .bad { color: #e53e3e; }
+  .badge-ok { background: #c6f6d5; color: #276749; border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; }
+  .badge-warn { background: #fefcbf; color: #744210; border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; }
+  .badge-bad { background: #fed7d7; color: #822727; border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; }
+
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); font-size: 0.82rem; }
+  th { background: #667eea; color: white; padding: 10px 8px; text-align: left; font-weight: 600; }
+  td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f7fafc; }
+
+  .appointment-card { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+  .appt-icon { font-size: 2rem; }
+  .appt-info { flex: 1; }
+  .appt-doctor { font-weight: 700; font-size: 0.95rem; }
+  .appt-date { font-size: 0.8rem; color: #718096; margin-top: 2px; }
+  .appt-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+  .soon { background: #fed7d7; color: #9b2c2c; }
+  .week { background: #fefcbf; color: #744210; }
+  .planned { background: #bee3f8; color: #2c5282; }
+
+  .summary-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+  .summary-name { font-size: 1.2rem; font-weight: 700; }
+  .summary-age { font-size: 0.85rem; opacity: 0.85; }
+  .summary-status { margin-top: 10px; font-size: 0.85rem; background: rgba(255,255,255,0.2); border-radius: 8px; padding: 8px 12px; }
+
+  .hidden { display: none; }
+
+  .add-btn { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; margin-top: 10px; width: 100%; }
+  .add-btn:hover { background: #5a67d8; }
+
+  modal-overlay { display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: flex-end; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px; width: 100%; max-width: 600px; }
+  .modal h3 { margin-bottom: 16px; }
+  .modal input, .modal select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; padding: 10px; border: 1px solid #e2e8f0; background: white; border-radius: 8px; cursor: pointer; }
+  .btn-save { flex: 1; padding: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏥 Здоровье семьи</h1>
+  <p>Отслеживание здоровья и приёмов врачей</p>
+</header>
+
+<div class="member-tabs">
+  <div class="member-tab active" onclick="showMember('dad')"><span class="member-emoji">👨</span>Папа</div>
+  <div class="member-tab" onclick="showMember('mom')"><span class="member-emoji">👩</span>Мама</div>
+  <div class="member-tab" onclick="showMember('son')"><span class="member-emoji">👦</span>Сын</div>
+  <div class="member-tab" onclick="showMember('daughter')"><span class="member-emoji">👧</span>Дочка</div>
+</div>
+
+<div class="content">
+
+  <!-- DAD -->
+  <div id="member-dad">
+    <div class="summary-card">
+      <div class="summary-name">👨 Вы — 49 лет</div>
+      <div class="age">Глава семьи</div>
+      <div class="summary-status">⚠️ Холестерин и глюкоза слегка повышены — следите за питанием</div>
+    </div>
+
+    <div class="section-title">📊 Показатели здоровья</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Давление</div>
+        <div class="metric-value">130/85</div>
+        <div class="metric-status warn">⚠️ Слегка повышено</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Пульс</div>
+        <div class="metric-value">72 уд/мин</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Температура</div>
+        <div class="metric-value">36.6 °C</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">ИМТ</div>
+        <div class="metric-value">27.5</div>
+        <div class="metric-status warn">⚠️ Избыточный вес</div>
+      </div>
+    </div>
+
+    <div class="section-title">🧪 Результаты анализов</div>
+    <table>
+      <thead><tr><th>Показатель</th><th>Значение</th><th>Норма</th><th>Статус</th></tr></thead>
+      <tbody>
+        <tr><td>Гемоглобин</td><td>142</td><td>130–170</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Глюкоза</td><td>5.8 ммоль/л</td><td>3.9–5.5</td><td><span class="badge-warn">⚠️ Повышен</span></td></tr>
+        <tr><td>Холестерин</td><td>5.9 ммоль/л</td><td>до 5.2</td><td><span class="badge-warn">⚠️ Повышен</span></td></tr>
+        <tr><td>Лейкоциты</td><td>6.2</td><td>4–9</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">📅 Плановые приёмы врачей</div>
+    <div class="appointment-card">
+      <div class="appt-icon">❤️</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Кардиолог</div>
+        <div class="appt-date">📅 25 июня 2026, 14:00</div>
+      </div>
+      <span class="appt-badge soon">🔔 Скоро</span>
+    </div>
+    <div class="appointment-card">
+      <div class="appt-icon">🩺</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Терапевт</div>
+        <div class="appt-date">📅 28 июня 2026, 11:00</div>
+      </div>
+      <span class="appt-badge week">📅 На неделе</span>
+    </div>
+    <div class="appointment-card">
+      <div class="appt-icon">🫀</div>
+      <div class="appt-info">
+        <div class="appt-doctor">УЗИ сердца</div>
+        <div class="appt-date">📅 2 июля 2026, 10:00</div>
+      </div>
+      <span class="appt-badge planned">🗓 Запланирован</span>
+    </div>
+  </div>
+
+  <!-- MOM -->
+  <div id="member-mom" class="hidden">
+    <div class="summary-card">
+      <div class="summary-name">👩 Жена — 47 лет</div>
+      <div class="summary-status">✅ Все показатели в норме. Продолжайте вести здоровый образ жизни!</div>
+    </div>
+
+    <div class="section-title">📊 Показатели здоровья</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Давление</div>
+        <div class="metric-value">120/80</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Пульс</div>
+        <div class="metric-value">68 уд/мин</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Температура</div>
+        <div class="metric-value">36.5 °C</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">ИМТ</div>
+        <div class="metric-value">24.8</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+    </div>
+
+    <div class="section-title">🧪 Результаты анализов</div>
+    <table>
+      <thead><tr><th>Показатель</th><th>Значение</th><th>Норма</th><th>Статус</th></tr></thead>
+      <tbody>
+        <tr><td>Гемоглобин</td><td>128</td><td>120–155</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Глюкоза</td><td>4.8 ммоль/л</td><td>3.9–5.5</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Холестерин</td><td>4.9 ммоль/л</td><td>до 5.2</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Лейкоциты</td><td>5.8</td><td>4–9</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">📅 Плановые приёмы врачей</div>
+    <div class="appointment-card">
+      <div class="appt-icon">👩‍⚕️</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Гинеколог</div>
+        <div class="appt-date">📅 26 июня 2026, 15:00</div>
+      </div>
+      <span class="appt-badge soon">🔔 Скоро</span>
+    </div>
+    <div class="appointment-card">
+      <div class="appt-icon">🩺</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Терапевт</div>
+        <div class="appt-date">📅 30 июня 2026, 10:00</div>
+      </div>
+      <span class="appt-badge week">📅 На неделе</span>
+    </div>
+  </div>
+
+  <!-- SON -->
+  <div id="member-son" class="hidden">
+    <div class="summary-card">
+      <div class="summary-name">👦 Сын — 20 лет</div>
+      <div class="summary-status">🌟 Отличное здоровье! Всё в норме.</div>
+    </div>
+
+    <div class="section-title">📊 Показатели здоровья</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Давление</div>
+        <div class="metric-value">118/75</div>
+        <div class="metric-status ok">✅ Отлично</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Пульс</div>
+        <div class="metric-value">65 уд/мин</div>
+        <div class="metric-status ok">✅ Отлично</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Температура</div>
+        <div class="metric-value">36.6 °C</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">ИМТ</div>
+        <div class="metric-value">22.1</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+    </div>
+
+    <div class="section-title">🧪 Результаты анализов</div>
+    <table>
+      <thead><tr><th>Показатель</th><th>Значение</th><th>Норма</th><th>Статус</th></tr></thead>
+      <tbody>
+        <tr><td>Гемоглобин</td><td>155</td><td>130–170</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Глюкоза</td><td>4.5 ммоль/л</td><td>3.9–5.5</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Холестерин</td><td>4.1 ммоль/л</td><td>до 5.2</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Лейкоциты</td><td>6.0</td><td>4–9</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">📅 Плановые приёмы врачей</div>
+    <div class="appointment-card">
+      <div class="appt-icon">🩺</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Терапевт (диспансеризация)</div>
+        <div class="appt-date">📅 3 июля 2026, 14:00</div>
+      </div>
+      <span class="appt-badge planned">🗓 Запланирован</span>
+    </div>
+  </div>
+
+  <!-- DAUGHTER -->
+  <div id="member-daughter" class="hidden">
+    <div class="summary-card">
+      <div class="summary-name">👧 Дочка — 18 лет</div>
+      <div class="summary-status">🌟 Отличное здоровье! Проверить зрение.</div>
+    </div>
+
+    <div class="section-title">📊 Показатели здоровья</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Давление</div>
+        <div class="metric-value">115/72</div>
+        <div class="metric-status ok">✅ Отлично</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Пульс</div>
+        <div class="metric-value">70 уд/мин</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Температура</div>
+        <div class="metric-value">36.5 °C</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">ИМТ</div>
+        <div class="metric-value">20.5</div>
+        <div class="metric-status ok">✅ Норма</div>
+      </div>
+    </div>
+
+    <div class="section-title">🧪 Результаты анализов</div>
+    <table>
+      <thead><tr><th>Показатель</th><th>Значение</th><th>Норма</th><th>Статус</th></tr></thead>
+      <tbody>
+        <tr><td>Гемоглобин</td><td>132</td><td>120–155</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Глюкоза</td><td>4.3 ммоль/л</td><td>3.9–5.5</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Холестерин</td><td>3.8 ммоль/л</td><td>до 5.2</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+        <tr><td>Лейкоциты</td><td>5.5</td><td>4–9</td><td><span class="badge-ok">✅ ОК</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">📅 Плановые приёмы врачей</div>
+    <div class="appointment-card">
+      <div class="appt-icon">👁️</div>
+      <div class="appt-info">
+        <div class="appt-doctor">Офтальмолог</div>
+        <div class="appt-date">📅 5 июля 2026, 13:00</div>
+      </div>
+      <span class="appt-badge planned">🗓 Запланирован</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showMember(id) {
+  ['dad','mom','son','daughter'].forEach(m => {
+    document.getElementById('member-' + m).classList.add('hidden');
+  });
+  document.getElementById('member-' + id).classList.remove('hidden');
+  document.querySelectorAll('.member-tab').forEach((t,i) => {
+    t.classList.remove('active');
+    if (['dad','mom','son','daughter'][i] === id) t.classList.add('active');
+  });
+}
+
+// Auto-update appointment badge colors based on today
+(function() {
+  const today = new Date();
+  const appts = [
+    { date: '2026-06-25', el: document.querySelectorAll('#member-dad .appt-badge')[0] },
+    { date: '2026-06-28', el: document.querySelectorAll('#member-dad .appt-badge')[1] },
+    { date: '2026-07-02', el: document.querySelectorAll('#member-dad .appt-badge')[2] },
+    { date: '2026-06-26', el: document.querySelectorAll('#member-mom .appt-badge')[0] },
+    { date: '2026-06-30', el: document.querySelectorAll('#member-mom .appt-badge')[1] },
+    { date: '2026-07-03', el: document.querySelectorAll('#member-son .appt-badge')[0] },
+    { date: '2026-07-05', el: document.querySelectorAll('#member-daughter .appt-badge')[0] },
+  ];
+  appts.forEach(a => {
+    if (!a.el) return;
+    const diff = Math.ceil((new Date(a.date) - today) / 86400000);
+    if (diff <= 3) { a.el.className = 'appt-badge soon'; a.el.textContent = '🔔 Скоро'; }
+    else if (diff <= 7) { a.el.className = 'appt-badge week'; a.el.textContent = '📅 На неделе'; }
+    else { a.el.className = 'appt-badge planned'; a.el.textContent = '🗓 Запланирован'; }
+  });
+})();
+</script>
+</body>
+</html>

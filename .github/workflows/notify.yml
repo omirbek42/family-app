@@ -1,0 +1,27 @@
+name: 🔔 Telegram Health Reminders
+
+on:
+  schedule:
+    # Каждый день в 00:00 UTC (03:00 по Москве)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    # Ручной запуск для тестирования (кнопка в GitHub Actions)
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    name: Проверить и отправить напоминания
+
+    steps:
+      - name: 📥 Получить код
+        uses: actions/checkout@v4
+
+      - name: 🟢 Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 🔔 Запустить бот
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: node bot.js
